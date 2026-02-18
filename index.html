@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Productivity App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">🍅 Pomodoro Productivity App</div>
+        <div class="nav-controls">
+            <button class="nav-btn" id="analyticsBtn" title="Analytics">📊</button>
+            <button class="nav-btn" id="settingsBtn" title="Settings">⚙️</button>
+            <button class="nav-btn" id="themeToggle" title="Toggle Theme">🌙</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Left Panel: Tasks -->
+        <div class="panel left-panel">
+            <div class="panel-header">
+                <h2>📝 Tasks</h2>
+                <div class="streak-badge">🔥 <span id="streakCount">0</span> day streak</div>
+            </div>
+            
+            <div class="add-task-form">
+                <input type="text" id="taskInput" placeholder="Add a new task..." maxlength="100">
+                <input type="number" id="taskPomodoros" placeholder="Pomodoros" min="1" max="20" value="1">
+                <button id="addTaskBtn">+</button>
+            </div>
+
+            <div class="task-list" id="taskList"></div>
+        </div>
+
+        <!-- Center Panel: Timer -->
+        <div class="panel center-panel">
+            <div class="quote-section" id="quoteSection"></div>
+            
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="focus">Focus</button>
+                <button class="mode-btn" data-mode="short">Short Break</button>
+                <button class="mode-btn" data-mode="long">Long Break</button>
+            </div>
+
+            <div class="timer-container">
+                <svg class="progress-ring" width="300" height="300">
+                    <circle class="progress-ring-bg" cx="150" cy="150" r="130"></circle>
+                    <circle class="progress-ring-circle" cx="150" cy="150" r="130"></circle>
+                </svg>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-label" id="timerLabel">Focus Time</div>
+            </div>
+
+            <div class="timer-controls">
+                <button class="control-btn" id="startBtn">Start</button>
+                <button class="control-btn" id="pauseBtn" style="display:none;">Pause</button>
+                <button class="control-btn secondary" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="session-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="todayPomodoros">0</div>
+                    <div class="stat-label">Pomodoros</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="todayFocusTime">0m</div>
+                    <div class="stat-label">Focus Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="todayBreaks">0</div>
+                    <div class="stat-label">Breaks</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Analytics -->
+        <div class="panel right-panel" id="analyticsPanel">
+            <div class="panel-header">
+                <h2>📈 Analytics</h2>
+                <select id="analyticsFilter" class="filter-select">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+
+            <div class="analytics-summary">
+                <div class="summary-card">
+                    <div class="summary-icon">⏱️</div>
+                    <div class="summary-content">
+                        <div class="summary-value" id="totalMinutes">0</div>
+                        <div class="summary-label">Total Minutes</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">📊</div>
+                    <div class="summary-content">
+                        <div class="summary-value" id="avgPomodoros">0</div>
+                        <div class="summary-label">Avg/Day</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">🏆</div>
+                    <div class="summary-content">
+                        <div class="summary-value" id="completionRate">0%</div>
+                        <div class="summary-label">Completion</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Daily Focus Time</h3>
+                <canvas id="dailyChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Weekly Productivity</h3>
+                <canvas id="weeklyChart"></canvas>
+            </div>
+
+            <div class="chart-container small">
+                <h3>Task Completion</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <button class="close-btn" id="closeSettings">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Focus Duration (minutes)</label>
+                    <input type="number" id="focusDuration" min="1" max="60" value="25">
+                </div>
+                <div class="setting-group">
+                    <label>Short Break (minutes)</label>
+                    <input type="number" id="shortBreakDuration" min="1" max="30" value="5">
+                </div>
+                <div class="setting-group">
+                    <label>Long Break (minutes)</label>
+                    <input type="number" id="longBreakDuration" min="1" max="60" value="15">
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="autoStartBreaks">
+                        Auto-start breaks
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="autoStartPomodoros">
+                        Auto-start pomodoros
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="soundEnabled" checked>
+                        Sound notifications
+                    </label>
+                </div>
+                <button class="control-btn" id="saveSettings">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Toast -->
+    <div class="toast" id="achievementToast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
